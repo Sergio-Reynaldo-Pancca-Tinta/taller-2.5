@@ -1,0 +1,75 @@
+-- Crear base de datos (forma correcta en SQL Server)
+IF NOT EXISTS (SELECT * FROM sys.databases WHERE name = 'BibliotecaDB')
+BEGIN
+    CREATE DATABASE BibliotecaDB;
+END
+GO
+
+-- Usar la base de datos
+USE BibliotecaDB;
+GO
+
+-- Tabla Usuario
+CREATE TABLE Usuario (
+    id_usuario INT PRIMARY KEY,
+    nombre VARCHAR(50),
+    apellido VARCHAR(50),
+    tipo_usuario VARCHAR(20)
+);
+
+-- Tabla Libro
+CREATE TABLE Libro (
+    id_libro INT PRIMARY KEY,
+    titulo VARCHAR(100),
+    autor VARCHAR(100),
+    editorial VARCHAR(100)
+);
+
+-- Tabla Ejemplar
+CREATE TABLE Ejemplar (
+    id_ejemplar INT PRIMARY KEY,
+    estado VARCHAR(20),
+    id_libro INT,
+    FOREIGN KEY (id_libro) REFERENCES Libro(id_libro)
+);
+
+-- Tabla Prestamo
+CREATE TABLE Prestamo (
+    id_prestamo INT PRIMARY KEY,
+    fecha_prestamo DATE,
+    fecha_devolucion DATE,
+    id_usuario INT,
+    id_ejemplar INT,
+    FOREIGN KEY (id_usuario) REFERENCES Usuario(id_usuario),
+    FOREIGN KEY (id_ejemplar) REFERENCES Ejemplar(id_ejemplar)
+);
+
+INSERT INTO Usuario VALUES (1, 'Juan', 'Perez', 'Estudiante');
+INSERT INTO Usuario VALUES (2, 'Maria', 'Lopez', 'Docente');
+INSERT INTO Usuario VALUES (3, 'Carlos', 'Gomez', 'Estudiante');
+INSERT INTO Libro VALUES (1, 'Base de Datos', 'Elmasri', 'Pearson');
+INSERT INTO Libro VALUES (2, 'Ingeniería de Software', 'Pressman', 'McGraw-Hill');
+INSERT INTO Libro VALUES (3, 'Algoritmos', 'Cormen', 'MIT Press');
+INSERT INTO Ejemplar VALUES (1, 'Disponible', 1);
+INSERT INTO Ejemplar VALUES (2, 'Prestado', 1);
+INSERT INTO Ejemplar VALUES (3, 'Disponible', 2);
+INSERT INTO Ejemplar VALUES (4, 'Disponible', 3);
+INSERT INTO Prestamo VALUES (1, '2026-05-01', '2026-05-10', 1, 2);
+INSERT INTO Prestamo VALUES (2, '2026-05-02', '2026-05-12', 2, 3);
+
+SELECT 
+    u.nombre,
+    u.apellido,
+    l.titulo,
+    p.fecha_prestamo,
+    p.fecha_devolucion
+FROM Prestamo p
+JOIN Usuario u ON p.id_usuario = u.id_usuario
+JOIN Ejemplar e ON p.id_ejemplar = e.id_ejemplar
+JOIN Libro l ON e.id_libro = l.id_libro;
+
+SELECT * FROM Ejemplar
+WHERE estado = 'Disponible';
+
+SELECT * FROM Prestamo
+WHERE id_usuario = 1;
